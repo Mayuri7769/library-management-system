@@ -2,12 +2,13 @@ package com.example.library.service;
 
 import com.example.library.domain.Member;
 import com.example.library.domain.enums.MemberStatus;
+import com.example.library.dto.PageResponse;
 import com.example.library.dto.member.MemberRequest;
 import com.example.library.dto.member.MemberResponse;
 import com.example.library.exception.DuplicateResourceException;
 import com.example.library.exception.ResourceNotFoundException;
 import com.example.library.repository.MemberRepository;
-import java.util.List;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,14 +16,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class MemberService {
 
     private final MemberRepository memberRepository;
+    private final AuditLogService auditLogService;
 
-    public MemberService(MemberRepository memberRepository) {
+    public MemberService(MemberRepository memberRepository, AuditLogService auditLogService) {
         this.memberRepository = memberRepository;
+        this.auditLogService = auditLogService;
     }
 
     @Transactional(readOnly = true)
-    public List<MemberResponse> list() {
-        return memberRepository.findAllByOrderByNameAsc().stream().map(this::toResponse).toList();
+    public PageResponse<MemberResponse> list(Pageable pageable) {
+        return PageResponse.from(memberRepository.findAllBy(pageable).map(this::toResponse));
     }
 
     @Transactional(readOnly = true)
@@ -40,7 +43,9 @@ public class MemberService {
         if (member.getStatus() == null) {
             member.setStatus(MemberStatus.ACTIVE);
         }
-        return toResponse(memberRepository.save(member));
+        Member saved = memberRepository.save(member);
+        auditLogService.record("MEMBER_CREATED", "Member", saved.getId(), "Created member " + saved.getEmail());
+        return toResponse(saved);
     }
 
     @Transactional
@@ -52,6 +57,7 @@ public class MemberService {
                     throw new DuplicateResourceException("Member email already exists");
                 });
         apply(member, request);
+        auditLogService.record("MEMBER_UPDATED", "Member", member.getId(), "Updated member " + member.getEmail());
         return toResponse(member);
     }
 
@@ -59,6 +65,7 @@ public class MemberService {
     public MemberResponse deactivate(Long id) {
         Member member = findMember(id);
         member.setStatus(MemberStatus.INACTIVE);
+        auditLogService.record("MEMBER_DEACTIVATED", "Member", member.getId(), "Deactivated member " + member.getEmail());
         return toResponse(member);
     }
 

@@ -1,6 +1,16 @@
 export type MemberStatus = 'ACTIVE' | 'INACTIVE';
 export type LoanStatus = 'ISSUED' | 'RETURNED' | 'OVERDUE';
 
+export interface PageResponse<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
+}
+
 export interface Book {
   id: number;
   title: string;
@@ -51,10 +61,21 @@ export interface LoanTransaction {
   dueDate: string;
   returnedAt?: string;
   status: LoanStatus;
+  fineAmount: number;
 }
 
 export interface IssueBookRequest {
   bookId: number;
   memberId: number;
   dueDate: string;
+}
+
+export interface AuditLog {
+  id: number;
+  action: string;
+  entityType: string;
+  entityId: number;
+  actor: string;
+  details: string;
+  createdAt: string;
 }

@@ -1,8 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from './environment';
-import { Book, BookRequest } from '../shared/models';
+import { Book, BookRequest, PageResponse } from '../shared/models';
 
 @Injectable({ providedIn: 'root' })
 export class BookService {
@@ -11,8 +11,15 @@ export class BookService {
   constructor(private readonly http: HttpClient) {}
 
   list(query = ''): Observable<Book[]> {
-    const params = query ? new HttpParams().set('query', query) : undefined;
-    return this.http.get<Book[]>(this.baseUrl, { params });
+    return this.page(query, 0, 1000, 'title,asc').pipe(map((page) => page.content));
+  }
+
+  page(query = '', page = 0, size = 10, sort = 'title,asc'): Observable<PageResponse<Book>> {
+    let params = new HttpParams().set('page', page).set('size', size).set('sort', sort);
+    if (query) {
+      params = params.set('query', query);
+    }
+    return this.http.get<PageResponse<Book>>(this.baseUrl, { params });
   }
 
   get(id: number): Observable<Book> {

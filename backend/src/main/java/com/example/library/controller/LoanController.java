@@ -1,11 +1,14 @@
 package com.example.library.controller;
 
+import com.example.library.dto.PageResponse;
 import com.example.library.dto.loan.IssueBookRequest;
 import com.example.library.dto.loan.LoanTransactionResponse;
 import com.example.library.service.LoanService;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.List;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -38,10 +41,11 @@ public class LoanController {
     }
 
     @GetMapping
-    public List<LoanTransactionResponse> history(
+    public PageResponse<LoanTransactionResponse> history(
             @RequestParam(required = false) Long memberId,
-            @RequestParam(required = false) Long bookId
+            @RequestParam(required = false) Long bookId,
+            @PageableDefault(size = 10, sort = "issuedAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        return loanService.history(memberId, bookId);
+        return loanService.history(memberId, bookId, pageable);
     }
 }

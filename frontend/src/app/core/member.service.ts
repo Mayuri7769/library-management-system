@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from './environment';
-import { Member, MemberRequest } from '../shared/models';
+import { Member, MemberRequest, PageResponse } from '../shared/models';
 
 @Injectable({ providedIn: 'root' })
 export class MemberService {
@@ -11,7 +11,12 @@ export class MemberService {
   constructor(private readonly http: HttpClient) {}
 
   list(): Observable<Member[]> {
-    return this.http.get<Member[]>(this.baseUrl);
+    return this.page(0, 1000, 'name,asc').pipe(map((page) => page.content));
+  }
+
+  page(page = 0, size = 10, sort = 'name,asc'): Observable<PageResponse<Member>> {
+    const params = new HttpParams().set('page', page).set('size', size).set('sort', sort);
+    return this.http.get<PageResponse<Member>>(this.baseUrl, { params });
   }
 
   get(id: number): Observable<Member> {

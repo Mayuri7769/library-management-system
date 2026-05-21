@@ -1,0 +1,43 @@
+<div class="toolbar">
+  <div>
+    <div class="page-title">Audit Logs</div>
+    <div class="text-secondary">Admin-only trace of catalog, member, and circulation actions.</div>
+  </div>
+</div>
+
+<app-alert [message]="error"></app-alert>
+
+<div class="data-panel table-responsive">
+  <table class="table mb-0">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Actor</th>
+        <th>Action</th>
+        <th>Entity</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="loading">
+        <td colspan="5" class="text-center py-4">Loading...</td>
+      </tr>
+      <tr *ngFor="let log of logs">
+        <td>{{ log.createdAt | date:'medium' }}</td>
+        <td>{{ log.actor }}</td>
+        <td>{{ log.action }}</td>
+        <td>{{ log.entityType }} #{{ log.entityId }}</td>
+        <td>{{ log.details }}</td>
+      </tr>
+      <tr *ngIf="!loading && logs.length === 0">
+        <td colspan="5" class="text-center py-4 text-secondary">No audit logs found.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-3" *ngIf="page">
+  <button class="btn btn-outline-secondary" type="button" [disabled]="page.first" (click)="load(page.page - 1)">Previous</button>
+  <div class="text-secondary">Page {{ page.page + 1 }} of {{ page.totalPages || 1 }}</div>
+  <button class="btn btn-outline-secondary" type="button" [disabled]="page.last" (click)="load(page.page + 1)">Next</button>
+</div>

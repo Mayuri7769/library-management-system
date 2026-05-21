@@ -1,0 +1,24 @@
+<div class="row justify-content-center">
+  <div class="col-md-5 col-lg-4">
+    <form class="data-panel p-4" [formGroup]="form" (ngSubmit)="login()">
+      <div class="page-title mb-2">Login</div>
+      <div class="text-secondary mb-4">Use one of the demo role accounts.</div>
+
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input class="form-control" formControlName="username">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input class="form-control" type="password" formControlName="password">
+      </div>
+      <button class="btn btn-primary w-100" type="submit">Login</button>
+
+      <div class="small text-secondary mt-4">
+        admin / admin123<br>
+        librarian / lib123<br>
+        user / user123
+      </div>
+    </form>
+  </div>
+</div>

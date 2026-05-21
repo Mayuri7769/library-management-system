@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MemberService } from '../../core/member.service';
-import { Member } from '../../shared/models';
+import { Member, PageResponse } from '../../shared/models';
 import { AlertComponent } from '../../shared/alert.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
 
@@ -14,20 +14,22 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
 })
 export class MemberListComponent implements OnInit {
   members: Member[] = [];
+  page?: PageResponse<Member>;
   loading = false;
   error = '';
 
   constructor(private readonly memberService: MemberService) {}
 
   ngOnInit(): void {
-    this.load();
+    this.load(0);
   }
 
-  load(): void {
+  load(page = 0): void {
     this.loading = true;
-    this.memberService.list().subscribe({
-      next: (members) => {
-        this.members = members;
+    this.memberService.page(page).subscribe({
+      next: (response) => {
+        this.page = response;
+        this.members = response.content;
         this.loading = false;
       },
       error: (err) => {
@@ -39,7 +41,7 @@ export class MemberListComponent implements OnInit {
 
   deactivate(member: Member): void {
     this.memberService.deactivate(member.id).subscribe({
-      next: () => this.load(),
+      next: () => this.load(this.page?.page ?? 0),
       error: (err) => this.error = err.message
     });
   }

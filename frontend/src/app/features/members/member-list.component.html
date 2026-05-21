@@ -39,3 +39,9 @@
     </tbody>
   </table>
 </div>
+
+<div class="d-flex justify-content-between align-items-center mt-3" *ngIf="page">
+  <button class="btn btn-outline-secondary" type="button" [disabled]="page.first" (click)="load(page.page - 1)">Previous</button>
+  <div class="text-secondary">Page {{ page.page + 1 }} of {{ page.totalPages || 1 }} - {{ page.totalElements }} members</div>
+  <button class="btn btn-outline-secondary" type="button" [disabled]="page.last" (click)="load(page.page + 1)">Next</button>
+</div>

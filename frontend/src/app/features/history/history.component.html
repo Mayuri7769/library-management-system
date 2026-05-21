@@ -37,11 +37,12 @@
         <th>Due</th>
         <th>Returned</th>
         <th>Status</th>
+        <th>Fine</th>
       </tr>
     </thead>
     <tbody>
       <tr *ngIf="loading">
-        <td colspan="6" class="text-center py-4">Loading...</td>
+        <td colspan="7" class="text-center py-4">Loading...</td>
       </tr>
       <tr *ngFor="let loan of loans">
         <td>
@@ -56,10 +57,17 @@
         <td>{{ loan.dueDate | date:'mediumDate' }}</td>
         <td>{{ loan.returnedAt ? (loan.returnedAt | date:'medium') : '-' }}</td>
         <td><app-status-badge [status]="loan.status"></app-status-badge></td>
+        <td>{{ loan.fineAmount | number:'1.2-2' }}</td>
       </tr>
       <tr *ngIf="!loading && loans.length === 0">
-        <td colspan="6" class="text-center py-4 text-secondary">No transactions found.</td>
+        <td colspan="7" class="text-center py-4 text-secondary">No transactions found.</td>
       </tr>
     </tbody>
   </table>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-3" *ngIf="page">
+  <button class="btn btn-outline-secondary" type="button" [disabled]="page.first" (click)="load(page.page - 1)">Previous</button>
+  <div class="text-secondary">Page {{ page.page + 1 }} of {{ page.totalPages || 1 }} - {{ page.totalElements }} transactions</div>
+  <button class="btn btn-outline-secondary" type="button" [disabled]="page.last" (click)="load(page.page + 1)">Next</button>
 </div>

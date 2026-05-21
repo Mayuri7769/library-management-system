@@ -5,14 +5,18 @@ import com.example.library.domain.LoanTransaction;
 import com.example.library.domain.Member;
 import com.example.library.domain.enums.LoanStatus;
 import com.example.library.domain.enums.MemberStatus;
+import com.example.library.dto.PageResponse;
 import com.example.library.dto.loan.IssueBookRequest;
 import com.example.library.dto.loan.LoanTransactionResponse;
 import com.example.library.exception.BusinessRuleException;
 import com.example.library.exception.ResourceNotFoundException;
 import com.example.library.repository.LoanTransactionRepository;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,15 +24,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class LoanService {
 
     private static final List<LoanStatus> OPEN_STATUSES = List.of(LoanStatus.ISSUED, LoanStatus.OVERDUE);
+    private static final BigDecimal DAILY_FINE = BigDecimal.valueOf(5);
 
     private final LoanTransactionRepository loanRepository;
     private final BookService bookService;
     private final MemberService memberService;
+    private final AuditLogService auditLogService;
 
-    public LoanService(LoanTransactionRepository loanRepository, BookService bookService, MemberService memberService) {
+    public LoanService(
+            LoanTransactionRepository loanRepository,
+            BookService bookService,
+            MemberService memberService,
+            AuditLogService auditLogService
+    ) {
         this.loanRepository = loanRepository;
         this.bookService = bookService;
         this.memberService = memberService;
+        this.auditLogService = auditLogService;
     }
 
     @Transactional
@@ -54,7 +66,9 @@ public class LoanService {
         transaction.setIssuedAt(OffsetDateTime.now());
         transaction.setDueDate(request.dueDate());
         transaction.setStatus(statusFor(request.dueDate(), null));
-        return toResponse(loanRepository.save(transaction));
+        LoanTransaction saved = loanRepository.save(transaction);
+        auditLogService.record("BOOK_ISSUED", "LoanTransaction", saved.getId(), "Issued book " + book.getId() + " to member " + member.getId());
+        return toResponse(saved);
     }
 
     @Transactional
@@ -71,20 +85,19 @@ public class LoanService {
         }
         transaction.setReturnedAt(OffsetDateTime.now());
         transaction.setStatus(LoanStatus.RETURNED);
+        auditLogService.record("BOOK_RETURNED", "LoanTransaction", transaction.getId(), "Returned book " + book.getId());
         return toResponse(transaction);
     }
 
     @Transactional(readOnly = true)
-    public List<LoanTransactionResponse> history(Long memberId, Long bookId) {
-        List<LoanTransaction> transactions;
+    public PageResponse<LoanTransactionResponse> history(Long memberId, Long bookId, Pageable pageable) {
         if (memberId != null) {
-            transactions = loanRepository.findByMemberIdOrderByIssuedAtDesc(memberId);
-        } else if (bookId != null) {
-            transactions = loanRepository.findByBookIdOrderByIssuedAtDesc(bookId);
-        } else {
-            transactions = loanRepository.findAllByOrderByIssuedAtDesc();
+            return PageResponse.from(loanRepository.findByMemberId(memberId, pageable).map(this::toResponse));
         }
-        return transactions.stream().map(this::toResponse).toList();
+        if (bookId != null) {
+            return PageResponse.from(loanRepository.findByBookId(bookId, pageable).map(this::toResponse));
+        }
+        return PageResponse.from(loanRepository.findAll(pageable).map(this::toResponse));
     }
 
     private LoanStatus statusFor(LocalDate dueDate, OffsetDateTime returnedAt) {
@@ -92,6 +105,15 @@ public class LoanService {
             return LoanStatus.RETURNED;
         }
         return dueDate.isBefore(LocalDate.now()) ? LoanStatus.OVERDUE : LoanStatus.ISSUED;
+    }
+
+    private BigDecimal fineFor(LocalDate dueDate, OffsetDateTime returnedAt) {
+        LocalDate effectiveDate = returnedAt == null ? LocalDate.now() : returnedAt.toLocalDate();
+        long overdueDays = ChronoUnit.DAYS.between(dueDate, effectiveDate);
+        if (overdueDays <= 0) {
+            return BigDecimal.ZERO;
+        }
+        return DAILY_FINE.multiply(BigDecimal.valueOf(overdueDays));
     }
 
     private LoanTransactionResponse toResponse(LoanTransaction transaction) {
@@ -107,7 +129,8 @@ public class LoanService {
                 transaction.getIssuedAt(),
                 transaction.getDueDate(),
                 transaction.getReturnedAt(),
-                status
+                status,
+                fineFor(transaction.getDueDate(), transaction.getReturnedAt())
         );
     }
 }

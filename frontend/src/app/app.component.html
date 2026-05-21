@@ -7,6 +7,12 @@
         <a class="nav-link" routerLink="/members" routerLinkActive="active">Members</a>
         <a class="nav-link" routerLink="/circulation" routerLinkActive="active">Issue/Return</a>
         <a class="nav-link" routerLink="/history" routerLinkActive="active">History</a>
+        <a class="nav-link" routerLink="/audit" routerLinkActive="active">Audit</a>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="small text-secondary" *ngIf="auth.isLoggedIn()">{{ auth.username() }} - {{ auth.role() }}</span>
+        <a class="btn btn-sm btn-outline-primary" routerLink="/login" *ngIf="!auth.isLoggedIn()">Login</a>
+        <button class="btn btn-sm btn-outline-secondary" type="button" *ngIf="auth.isLoggedIn()" (click)="auth.logout()">Logout</button>
       </div>
     </div>
   </nav>

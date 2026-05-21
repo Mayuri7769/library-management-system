@@ -1,8 +1,9 @@
 package com.example.library.repository;
 
 import com.example.library.domain.Book;
-import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,7 +24,6 @@ public interface BookRepository extends JpaRepository<Book, Long> {
                 or lower(b.author) like lower(concat('%', :query, '%'))
                 or lower(b.isbn) like lower(concat('%', :query, '%'))
                 or lower(coalesce(b.category, '')) like lower(concat('%', :query, '%')))
-            order by b.title asc
             """)
-    List<Book> search(@Param("query") String query);
+    Page<Book> search(@Param("query") String query, Pageable pageable);
 }

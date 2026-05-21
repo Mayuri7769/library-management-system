@@ -1,6 +1,7 @@
 package com.example.library.dto.loan;
 
 import com.example.library.domain.enums.LoanStatus;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
@@ -15,6 +16,7 @@ public record LoanTransactionResponse(
         OffsetDateTime issuedAt,
         LocalDate dueDate,
         OffsetDateTime returnedAt,
-        LoanStatus status
+        LoanStatus status,
+        BigDecimal fineAmount
 ) {
 }

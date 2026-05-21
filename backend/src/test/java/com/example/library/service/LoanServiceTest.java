@@ -21,7 +21,8 @@ class LoanServiceTest {
     private final LoanTransactionRepository loanRepository = Mockito.mock(LoanTransactionRepository.class);
     private final BookService bookService = Mockito.mock(BookService.class);
     private final MemberService memberService = Mockito.mock(MemberService.class);
-    private final LoanService loanService = new LoanService(loanRepository, bookService, memberService);
+    private final AuditLogService auditLogService = Mockito.mock(AuditLogService.class);
+    private final LoanService loanService = new LoanService(loanRepository, bookService, memberService, auditLogService);
 
     @Test
     void issueRejectsUnavailableBook() throws Exception {

@@ -1,13 +1,16 @@
 package com.example.library.service;
 
 import com.example.library.domain.Book;
+import com.example.library.dto.PageResponse;
 import com.example.library.dto.book.BookRequest;
 import com.example.library.dto.book.BookResponse;
 import com.example.library.exception.BusinessRuleException;
 import com.example.library.exception.DuplicateResourceException;
 import com.example.library.exception.ResourceNotFoundException;
 import com.example.library.repository.BookRepository;
-import java.util.List;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,21 +18,26 @@ import org.springframework.transaction.annotation.Transactional;
 public class BookService {
 
     private final BookRepository bookRepository;
+    private final AuditLogService auditLogService;
 
-    public BookService(BookRepository bookRepository) {
+    public BookService(BookRepository bookRepository, AuditLogService auditLogService) {
         this.bookRepository = bookRepository;
+        this.auditLogService = auditLogService;
     }
 
+    @Cacheable(value = "bookSearch", key = "#query + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort")
     @Transactional(readOnly = true)
-    public List<BookResponse> search(String query) {
-        return bookRepository.search(query).stream().map(this::toResponse).toList();
+    public PageResponse<BookResponse> search(String query, Pageable pageable) {
+        return PageResponse.from(bookRepository.search(query, pageable).map(this::toResponse));
     }
 
+    @Cacheable(value = "bookDetails", key = "#id")
     @Transactional(readOnly = true)
     public BookResponse get(Long id) {
         return toResponse(findActiveBook(id));
     }
 
+    @CacheEvict(value = {"bookSearch", "bookDetails"}, allEntries = true)
     @Transactional
     public BookResponse create(BookRequest request) {
         validateCopies(request.totalCopies(), request.availableCopies());
@@ -39,9 +47,12 @@ public class BookService {
 
         Book book = new Book();
         apply(book, request);
-        return toResponse(bookRepository.save(book));
+        Book saved = bookRepository.save(book);
+        auditLogService.record("BOOK_CREATED", "Book", saved.getId(), "Created book " + saved.getTitle());
+        return toResponse(saved);
     }
 
+    @CacheEvict(value = {"bookSearch", "bookDetails"}, allEntries = true)
     @Transactional
     public BookResponse update(Long id, BookRequest request) {
         validateCopies(request.totalCopies(), request.availableCopies());
@@ -53,13 +64,16 @@ public class BookService {
                 });
 
         apply(book, request);
+        auditLogService.record("BOOK_UPDATED", "Book", book.getId(), "Updated book " + book.getTitle());
         return toResponse(book);
     }
 
+    @CacheEvict(value = {"bookSearch", "bookDetails"}, allEntries = true)
     @Transactional
     public void delete(Long id) {
         Book book = findActiveBook(id);
         book.setDeleted(true);
+        auditLogService.record("BOOK_DELETED", "Book", book.getId(), "Soft deleted book " + book.getTitle());
     }
 
     Book findActiveBook(Long id) {

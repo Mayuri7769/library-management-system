@@ -1,11 +1,14 @@
 package com.example.library.controller;
 
+import com.example.library.dto.PageResponse;
 import com.example.library.dto.member.MemberRequest;
 import com.example.library.dto.member.MemberResponse;
 import com.example.library.service.MemberService;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.List;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -27,8 +30,8 @@ public class MemberController {
     }
 
     @GetMapping
-    public List<MemberResponse> list() {
-        return memberService.list();
+    public PageResponse<MemberResponse> list(@PageableDefault(size = 10, sort = "name", direction = Sort.Direction.ASC) Pageable pageable) {
+        return memberService.list(pageable);
     }
 
     @GetMapping("/{id}")

@@ -28,9 +28,27 @@ npm start
 
 Angular dev server: `http://localhost:4200`
 
+## Demo users
+
+The backend uses HTTP Basic authentication for the practical assignment:
+
+- `admin` / `admin123` - ADMIN
+- `librarian` / `lib123` - LIBRARIAN
+- `user` / `user123` - USER
+
+Admins and librarians can manage books, members, and circulation. Users can view records. Audit logs are admin-only.
+
+## Bonus features included
+
+- Role-based access with Spring Security and Angular login/logout.
+- Pagination and sorting for books, members, history, and audit logs.
+- Overdue fine calculation at 5.00 per overdue day.
+- Audit log table for book, member, issue, and return actions.
+- Basic in-memory caching for book search/detail reads.
+- Actuator health endpoint for basic observability.
+
 ## Assumptions
 
-- Authentication is intentionally omitted because the assignment allows simple member handling.
 - Books use soft delete through `deleted = true`.
 - `availableCopies` is guarded so it cannot exceed `totalCopies` or drop below zero.
 - A transaction is overdue when not returned and `dueDate` is before the current date.

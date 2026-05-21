@@ -3,7 +3,7 @@ import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BookService } from '../../core/book.service';
-import { Book } from '../../shared/models';
+import { Book, PageResponse } from '../../shared/models';
 import { AlertComponent } from '../../shared/alert.component';
 
 @Component({
@@ -14,22 +14,25 @@ import { AlertComponent } from '../../shared/alert.component';
 })
 export class BookListComponent implements OnInit {
   books: Book[] = [];
+  page?: PageResponse<Book>;
   query = '';
+  sort = 'title,asc';
   loading = false;
   error = '';
 
   constructor(private readonly bookService: BookService) {}
 
   ngOnInit(): void {
-    this.load();
+    this.load(0);
   }
 
-  load(): void {
+  load(page = 0): void {
     this.loading = true;
     this.error = '';
-    this.bookService.list(this.query).subscribe({
-      next: (books) => {
-        this.books = books;
+    this.bookService.page(this.query, page, 10, this.sort).subscribe({
+      next: (response) => {
+        this.page = response;
+        this.books = response.content;
         this.loading = false;
       },
       error: (err) => {
@@ -44,7 +47,7 @@ export class BookListComponent implements OnInit {
       return;
     }
     this.bookService.delete(book.id).subscribe({
-      next: () => this.load(),
+      next: () => this.load(this.page?.page ?? 0),
       error: (err) => this.error = err.message
     });
   }
