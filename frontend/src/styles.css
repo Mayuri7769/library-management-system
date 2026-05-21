@@ -1,0 +1,73 @@
+:root {
+  --app-bg: #f6f8fb;
+  --app-ink: #1f2937;
+  --app-muted: #667085;
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--app-ink);
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.navbar {
+  border-bottom: 1px solid #dde3ec;
+}
+
+.page-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+}
+
+.toolbar {
+  align-items: center;
+  display: flex;
+  gap: .75rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.data-panel {
+  background: #fff;
+  border: 1px solid #dde3ec;
+  border-radius: 8px;
+}
+
+.form-control,
+.form-select,
+.btn {
+  border-radius: 6px;
+}
+
+.status-pill {
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: .75rem;
+  font-weight: 700;
+  padding: .22rem .55rem;
+}
+
+.status-active,
+.status-issued {
+  background: #e7f7ef;
+  color: #0f6848;
+}
+
+.status-inactive,
+.status-returned {
+  background: #eef2f7;
+  color: #475467;
+}
+
+.status-overdue {
+  background: #fff0e6;
+  color: #b54708;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}

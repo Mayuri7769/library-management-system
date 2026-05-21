@@ -1,0 +1,46 @@
+<div class="toolbar">
+  <div>
+    <div class="page-title">{{ id ? 'Edit Book' : 'Add Book' }}</div>
+    <div class="text-secondary">Keep title, stock, and shelf data accurate.</div>
+  </div>
+  <a routerLink="/books" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<app-alert [message]="error"></app-alert>
+
+<form class="data-panel p-4" [formGroup]="form" (ngSubmit)="save()">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Title</label>
+      <input class="form-control" formControlName="title">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Author</label>
+      <input class="form-control" formControlName="author">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">ISBN</label>
+      <input class="form-control" formControlName="isbn">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Topic</label>
+      <input class="form-control" formControlName="category">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Shelf</label>
+      <input class="form-control" formControlName="shelfLocation">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Total Copies</label>
+      <input type="number" class="form-control" formControlName="totalCopies">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Available Copies</label>
+      <input type="number" class="form-control" formControlName="availableCopies">
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <button class="btn btn-primary" type="submit" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
+  </div>
+</form>

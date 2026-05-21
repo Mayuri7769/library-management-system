@@ -1,0 +1,58 @@
+<div class="toolbar">
+  <div>
+    <div class="page-title">Books</div>
+    <div class="text-secondary">Search and maintain catalog records.</div>
+  </div>
+  <a routerLink="/books/new" class="btn btn-primary">Add Book</a>
+</div>
+
+<app-alert [message]="error"></app-alert>
+
+<div class="data-panel p-3 mb-3">
+  <form class="row g-2" (ngSubmit)="load()">
+    <div class="col-md-10">
+      <input class="form-control" name="query" [(ngModel)]="query" placeholder="Search by title, author, ISBN, or topic">
+    </div>
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-outline-primary" type="submit">Search</button>
+    </div>
+  </form>
+</div>
+
+<div class="data-panel table-responsive">
+  <table class="table mb-0">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>ISBN</th>
+        <th>Topic</th>
+        <th>Copies</th>
+        <th>Shelf</th>
+        <th>Updated</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="loading">
+        <td colspan="8" class="text-center py-4">Loading...</td>
+      </tr>
+      <tr *ngFor="let book of books">
+        <td class="fw-semibold">{{ book.title }}</td>
+        <td>{{ book.author }}</td>
+        <td>{{ book.isbn }}</td>
+        <td>{{ book.category || '-' }}</td>
+        <td>{{ book.availableCopies }} / {{ book.totalCopies }}</td>
+        <td>{{ book.shelfLocation || '-' }}</td>
+        <td>{{ book.updatedAt | date:'mediumDate' }}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-secondary me-2" [routerLink]="['/books', book.id, 'edit']">Edit</a>
+          <button class="btn btn-sm btn-outline-danger" type="button" (click)="delete(book)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="!loading && books.length === 0">
+        <td colspan="8" class="text-center py-4 text-secondary">No books found.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

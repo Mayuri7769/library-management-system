@@ -1,0 +1,17 @@
+<div class="app-shell">
+  <nav class="navbar navbar-expand-lg bg-white">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand fw-bold" routerLink="/">Library Core</a>
+      <div class="navbar-nav flex-row gap-2">
+        <a class="nav-link" routerLink="/books" routerLinkActive="active">Books</a>
+        <a class="nav-link" routerLink="/members" routerLinkActive="active">Members</a>
+        <a class="nav-link" routerLink="/circulation" routerLinkActive="active">Issue/Return</a>
+        <a class="nav-link" routerLink="/history" routerLinkActive="active">History</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid px-4 py-4">
+    <router-outlet></router-outlet>
+  </main>
+</div>

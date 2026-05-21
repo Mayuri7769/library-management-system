@@ -1,0 +1,41 @@
+<div class="toolbar">
+  <div>
+    <div class="page-title">Members</div>
+    <div class="text-secondary">Create accounts and control borrowing eligibility.</div>
+  </div>
+  <a routerLink="/members/new" class="btn btn-primary">Add Member</a>
+</div>
+
+<app-alert [message]="error"></app-alert>
+
+<div class="data-panel table-responsive">
+  <table class="table mb-0">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="loading">
+        <td colspan="5" class="text-center py-4">Loading...</td>
+      </tr>
+      <tr *ngFor="let member of members">
+        <td class="fw-semibold">{{ member.name }}</td>
+        <td>{{ member.email }}</td>
+        <td><app-status-badge [status]="member.status"></app-status-badge></td>
+        <td>{{ member.createdAt | date:'mediumDate' }}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-secondary me-2" [routerLink]="['/members', member.id, 'edit']">Edit</a>
+          <button class="btn btn-sm btn-outline-warning" type="button" [disabled]="member.status === 'INACTIVE'" (click)="deactivate(member)">Deactivate</button>
+        </td>
+      </tr>
+      <tr *ngIf="!loading && members.length === 0">
+        <td colspan="5" class="text-center py-4 text-secondary">No members found.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

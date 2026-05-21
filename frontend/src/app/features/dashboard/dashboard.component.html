@@ -1,0 +1,28 @@
+<div class="toolbar">
+  <div>
+    <div class="page-title">Dashboard</div>
+    <div class="text-secondary">Operational snapshot for the library module.</div>
+  </div>
+  <a routerLink="/circulation" class="btn btn-primary">Issue Book</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="data-panel p-4">
+      <div class="text-secondary">Books</div>
+      <div class="display-6 fw-bold">{{ books }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="data-panel p-4">
+      <div class="text-secondary">Members</div>
+      <div class="display-6 fw-bold">{{ members }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="data-panel p-4">
+      <div class="text-secondary">Active Loans</div>
+      <div class="display-6 fw-bold">{{ activeLoans }}</div>
+    </div>
+  </div>
+</div>

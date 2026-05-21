@@ -1,0 +1,66 @@
+<div class="toolbar">
+  <div>
+    <div class="page-title">Issue / Return</div>
+    <div class="text-secondary">Borrowing workflow with stock and member validation.</div>
+  </div>
+</div>
+
+<app-alert [message]="error"></app-alert>
+<app-alert [message]="success" type="success"></app-alert>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <form class="data-panel p-4" [formGroup]="form" (ngSubmit)="issue()">
+      <h2 class="h5 mb-3">Issue Book</h2>
+      <div class="mb-3">
+        <label class="form-label">Book</label>
+        <select class="form-select" formControlName="bookId">
+          <option [ngValue]="0">Select book</option>
+          <option *ngFor="let book of books" [ngValue]="book.id">{{ book.title }} ({{ book.availableCopies }} available)</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Member</label>
+        <select class="form-select" formControlName="memberId">
+          <option [ngValue]="0">Select member</option>
+          <option *ngFor="let member of members" [ngValue]="member.id">{{ member.name }} - {{ member.email }}</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Due Date</label>
+        <input type="date" class="form-control" formControlName="dueDate">
+      </div>
+      <button class="btn btn-primary w-100" type="submit" [disabled]="saving">{{ saving ? 'Issuing...' : 'Issue' }}</button>
+    </form>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="data-panel table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Due</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let loan of loans">
+            <td>{{ loan.bookTitle }}</td>
+            <td>{{ loan.memberName }}</td>
+            <td>{{ loan.dueDate | date:'mediumDate' }}</td>
+            <td><app-status-badge [status]="loan.status"></app-status-badge></td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-success" type="button" (click)="returnBook(loan)">Return</button>
+            </td>
+          </tr>
+          <tr *ngIf="loans.length === 0">
+            <td colspan="5" class="text-center py-4 text-secondary">No active loans.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

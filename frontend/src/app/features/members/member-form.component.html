@@ -1,0 +1,33 @@
+<div class="toolbar">
+  <div>
+    <div class="page-title">{{ id ? 'Edit Member' : 'Add Member' }}</div>
+    <div class="text-secondary">Manage member identity and status.</div>
+  </div>
+  <a routerLink="/members" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<app-alert [message]="error"></app-alert>
+
+<form class="data-panel p-4" [formGroup]="form" (ngSubmit)="save()">
+  <div class="row g-3">
+    <div class="col-md-5">
+      <label class="form-label">Name</label>
+      <input class="form-control" formControlName="name">
+    </div>
+    <div class="col-md-5">
+      <label class="form-label">Email</label>
+      <input class="form-control" formControlName="email">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Status</label>
+      <select class="form-select" formControlName="status">
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="INACTIVE">INACTIVE</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <button class="btn btn-primary" type="submit" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
+  </div>
+</form>

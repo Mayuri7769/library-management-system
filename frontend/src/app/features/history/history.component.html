@@ -1,0 +1,65 @@
+<div class="toolbar">
+  <div>
+    <div class="page-title">Transaction History</div>
+    <div class="text-secondary">Audit issue and return activity by member or book.</div>
+  </div>
+</div>
+
+<app-alert [message]="error"></app-alert>
+
+<div class="data-panel p-3 mb-3">
+  <form class="row g-2" (ngSubmit)="load()">
+    <div class="col-md-5">
+      <select class="form-select" name="memberId" [(ngModel)]="memberId">
+        <option [ngValue]="0">All members</option>
+        <option *ngFor="let member of members" [ngValue]="member.id">{{ member.name }}</option>
+      </select>
+    </div>
+    <div class="col-md-5">
+      <select class="form-select" name="bookId" [(ngModel)]="bookId">
+        <option [ngValue]="0">All books</option>
+        <option *ngFor="let book of books" [ngValue]="book.id">{{ book.title }}</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-outline-primary" type="submit">Filter</button>
+    </div>
+  </form>
+</div>
+
+<div class="data-panel table-responsive">
+  <table class="table mb-0">
+    <thead>
+      <tr>
+        <th>Book</th>
+        <th>Member</th>
+        <th>Issued</th>
+        <th>Due</th>
+        <th>Returned</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="loading">
+        <td colspan="6" class="text-center py-4">Loading...</td>
+      </tr>
+      <tr *ngFor="let loan of loans">
+        <td>
+          <div class="fw-semibold">{{ loan.bookTitle }}</div>
+          <div class="text-secondary small">{{ loan.isbn }}</div>
+        </td>
+        <td>
+          <div>{{ loan.memberName }}</div>
+          <div class="text-secondary small">{{ loan.memberEmail }}</div>
+        </td>
+        <td>{{ loan.issuedAt | date:'medium' }}</td>
+        <td>{{ loan.dueDate | date:'mediumDate' }}</td>
+        <td>{{ loan.returnedAt ? (loan.returnedAt | date:'medium') : '-' }}</td>
+        <td><app-status-badge [status]="loan.status"></app-status-badge></td>
+      </tr>
+      <tr *ngIf="!loading && loans.length === 0">
+        <td colspan="6" class="text-center py-4 text-secondary">No transactions found.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
