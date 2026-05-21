@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: library-management
+  profiles:
+    active: dev
+  jpa:
+    open-in-view: false
+
+server:
+  servlet:
+    context-path: /api
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
