@@ -52,3 +52,32 @@ Admins and librarians can manage books, members, and circulation. Users can view
 - Books use soft delete through `deleted = true`.
 - `availableCopies` is guarded so it cannot exceed `totalCopies` or drop below zero.
 - A transaction is overdue when not returned and `dueDate` is before the current date.
+
+## Tech Stack
+
+### Backend
+- Java 17
+- Spring Boot
+- Spring Security
+- Spring Data JPA
+- MySQL
+- Flyway
+- Swagger / OpenAPI
+
+### Frontend
+- Angular
+- TypeScript
+- Bootstrap
+- RxJS
+
+## Features
+
+- Book CRUD management
+- Member management
+- Book issue/return workflow
+- Transaction history tracking
+- Role-based authorization
+- Audit logging
+- Search, pagination, and sorting
+- Global exception handling
+- Responsive Angular UI

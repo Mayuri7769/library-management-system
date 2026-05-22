@@ -21,9 +21,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/books/**", "/members/**", "/loans/**").hasAnyRole("ADMIN", "LIBRARIAN", "USER")
-                        .requestMatchers("/audit-logs/**").hasRole("ADMIN")
-                        .requestMatchers("/books/**", "/members/**", "/loans/**").hasAnyRole("ADMIN", "LIBRARIAN")
+                        .requestMatchers(HttpMethod.GET, "/api/books/**", "/api/members/**", "/api/loans/**").hasAnyRole("ADMIN", "LIBRARIAN", "USER")
+                        .requestMatchers("/api/audit-logs/**").hasRole("ADMIN")
+                        .requestMatchers("/api/books/**", "/api/members/**", "/api/loans/**").hasAnyRole("ADMIN", "LIBRARIAN")
                         .anyRequest().authenticated())
                 .httpBasic(withDefaults());
         return http.build();
